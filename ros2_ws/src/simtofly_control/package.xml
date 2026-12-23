@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!-- v0.1.0 (2026-12-24): first version -->
+<package format="3">
+  <name>simtofly_control</name>
+  <version>0.1.0</version>
+  <description>Telemetry and takeoff examples for ArduPilot over DDS</description>
+  <maintainer email="sidharthmohannair@users.noreply.github.com">Sidharth Mohan Nair</maintainer>
+  <license>MIT</license>
+  <author>Sidharth Mohan Nair</author>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ardupilot_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
