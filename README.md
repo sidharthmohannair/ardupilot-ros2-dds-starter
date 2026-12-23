@@ -1,18 +1,21 @@
 # ArduPilot ROS 2 DDS Starter
 
+![ArduPilot and ROS 2 over native DDS](docs/images/banner.png)
+
 Fly a simulated ArduPilot drone from ROS 2, without MAVROS. Everything runs in Docker.
 
 Version 0.1.0 (2026-12-24). Part of the SimToFly series.
 
-```
-+------------------+   UDP 2019   +------------------+    DDS    +------------------+
-|  ArduPilot SITL  | <----------> |  micro-ROS agent | <-------> |   ROS 2 nodes    |
-|  (sitl)          |              |  (agent)         |           |   (ros)          |
-+------------------+              +------------------+           +------------------+
-```
+![ArduPilot SITL, micro-ROS agent and ROS 2 nodes](docs/images/architecture.png)
 
 ArduPilot has a DDS client built in. The micro-ROS agent connects it to ROS 2, so the
 drone appears as normal ROS 2 topics and services under `/ap`.
+
+## Video
+
+Watch the setup and the flight on YouTube (2 min 18 s):
+
+[![Watch the video: drone takeoff with DDS in Docker](docs/images/video_thumbnail.png)](https://youtu.be/EuRZ5zRtqCY)
 
 ![Telemetry and takeoff node with the drone hovering at 10 m](docs/images/3_flight_hover_10m.png)
 
@@ -63,6 +66,10 @@ Tested on 2026-12-24 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
 | Ctrl+C during the climb | The drone landed and disarmed |
 | Agent not running | The node stops with a clear error after 20 s |
 
+Height during one recorded test flight:
+
+![Height over time for a takeoff to 10 m and landing](docs/images/flight_height.png)
+
 ## Not tested or not included
 
 - Real drones. This is for simulation only: `takeoff_node` arms the motors without asking.
@@ -72,6 +79,13 @@ Tested on 2026-12-24 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
 - Gazebo, a native install, and a comparison with MAVROS.
 
 ArduPilot names its takeoff service `/ap/experimental/takeoff`, so it may change in a later release.
+
+## Planned
+
+These are not in the repository yet.
+
+- Gazebo simulation with a 3D view
+- ROS 2 Jazzy
 
 ## References
 
