@@ -2,6 +2,10 @@
 
 Author: Sidharth Mohan Nair
 
+## Unreleased
+
+- 2026-12-24: README banner, architecture diagram, flight height chart, video link and planned work.
+
 ## 0.1.0 - 2026-12-24
 
 Added

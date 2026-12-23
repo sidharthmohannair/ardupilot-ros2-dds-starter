@@ -1,6 +1,6 @@
 # Setup guide
 
-From an empty computer to a first simulated flight.
+From an empty computer to a first simulated flight. There is also a [short video](https://youtu.be/EuRZ5zRtqCY).
 
 Author: Sidharth Mohan Nair. Version 0.1.0 (2026-12-24): first version.
 
