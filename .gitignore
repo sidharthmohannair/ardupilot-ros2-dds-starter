@@ -1,0 +1,16 @@
+# ROS 2 and Python build output
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# Recordings and logs
+*.BIN
+*.tlog
+*.pcap
+rosbag2_*/
+
+# Local settings
+.env
+.vscode/

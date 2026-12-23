@@ -1,0 +1,12 @@
+# DDS settings for SITL. Author: Sidharth Mohan Nair
+# v0.1.0 (2026-12-24): first version
+# DDS_IP0 to DDS_IP3 and DDS_DOMAIN_ID must match AGENT_IP and DOMAIN_ID in run.sh.
+# DDS_MAX_RETRY 0 means SITL keeps trying until the agent answers.
+DDS_ENABLE 1
+DDS_IP0 172
+DDS_IP1 30
+DDS_IP2 57
+DDS_IP3 10
+DDS_UDP_PORT 2019
+DDS_DOMAIN_ID 57
+DDS_MAX_RETRY 0
