@@ -4,7 +4,7 @@
 
 Fly a simulated ArduPilot drone from ROS 2, without MAVROS. Everything runs in Docker.
 
-Version 0.1.0 (2026-12-24). Part of the SimToFly series.
+Version 0.2.0 (2026-12-25). Part of the SimToFly series.
 
 ![ArduPilot SITL, micro-ROS agent and ROS 2 nodes](docs/images/architecture.png)
 
@@ -13,7 +13,8 @@ drone appears as normal ROS 2 topics and services under `/ap`.
 
 ## Video
 
-Watch the setup and the flight on YouTube (2 min 18 s):
+Watch the setup and the takeoff on YouTube (2 min 18 s). It was recorded with version 0.1.0.
+The commands are the same in this version:
 
 [![Watch the video: drone takeoff with DDS in Docker](docs/images/video_thumbnail.png)](https://youtu.be/EuRZ5zRtqCY)
 
@@ -45,11 +46,13 @@ The first build compiles ArduPilot and takes a while. For each step explained, s
 | `docker/` | Dockerfiles and the ArduPilot DDS parameters |
 | `telemetry_node` | Prints mode, armed state, height, speed, battery and GPS once per second |
 | `takeoff_node` | GUIDED, pre-arm check, arm, take off to 10 m, hover, land |
+| `square_node` | Take off, fly a 20 m square with velocity commands, land |
+| Map view (optional) | Watch the drone in a program such as QGroundControl, see the [guide](docs/setup_guide.md#8-watch-on-a-map-optional) |
 | `docs/setup_guide.md` | Setup, first flight, settings and troubleshooting |
 
 ## Tested
 
-Tested on 2026-12-24 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
+Tested on 2026-12-24 and 2026-12-25 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
 
 | Component | Version |
 |-----------|---------|
@@ -62,17 +65,25 @@ Tested on 2026-12-24 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
 |------|--------|
 | Topics and services visible in ROS 2 | 18 topics, 6 services |
 | Takeoff to 10 m and landing, each from a fresh start | 3 of 3 flights |
+| 20 m square at 10 m height | Passed, landed 0.5 m from the start |
 | Second flight without a restart | Passed |
-| Ctrl+C during the climb | The drone landed and disarmed |
+| Ctrl+C during the climb, and during the square | The drone landed and disarmed |
+| Map view in QGroundControl 5.0.8, same computer | Connected on TCP port 27561 and showed the whole square |
+| Flight mode changed by someone else during the square | The node stops and does not interfere |
 | Agent not running | The node stops with a clear error after 20 s |
 
-Height during one recorded test flight:
+The square flight in QGroundControl:
+
+![QGroundControl map with the path of the 20 m square flight](docs/images/5_square_on_map.jpg)
+
+Height during one recorded takeoff test:
 
 ![Height over time for a takeoff to 10 m and landing](docs/images/flight_height.png)
 
 ## Not tested or not included
 
-- Real drones. This is for simulation only: `takeoff_node` arms the motors without asking.
+- Real drones. This is for simulation only: the takeoff and square nodes arm
+  the motors without asking.
 - ARM computers such as Raspberry Pi, and Docker Desktop on Windows or macOS.
 - Other ArduPilot versions. Names differ between them: Copter 4.5.7 has no DDS takeoff service.
 - Other ROS 2 versions. ROS 2 Humble is supported until May 2027.

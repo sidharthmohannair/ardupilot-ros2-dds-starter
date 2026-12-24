@@ -3,6 +3,7 @@
 From an empty computer to a first simulated flight. There is also a [short video](https://youtu.be/EuRZ5zRtqCY).
 
 Author: Sidharth Mohan Nair. Version 0.1.0 (2026-12-24): first version.
+Version 0.2.0 (2026-12-25): square flight, map view, ROS-only build.
 
 ## 1. What you need
 
@@ -148,13 +149,51 @@ ros2 service call /ap/prearm_check std_srvs/srv/Trigger
 ros2 run simtofly_control takeoff_node --ros-args -p altitude:=5.0 -p hover_time:=2.0
 ```
 
-After changing a node in `ros2_ws/src/simtofly_control`, run `./run.sh build`,
-`./run.sh down` and `./run.sh up`.
+After changing a node in `ros2_ws/src/simtofly_control`, run `./run.sh build-ros`,
+`./run.sh down` and `./run.sh up`. This does not compile ArduPilot again.
 
 Most ArduPilot topics are sent as "best effort". In your own nodes, subscribe with
 `qos_profile_sensor_data`. A default subscription receives nothing from them.
 
-## 7. Stop
+## 7. Fly a square
+
+```bash
+./run.sh square
+```
+
+The drone takes off to 10 m, flies a 20 m square and lands close to where it started
+(0.5 m away in testing). The node sends
+velocity commands to `/ap/cmd_vel` and corrects them with the position from
+`/ap/pose/filtered`. If the commands stop, ArduPilot stops the drone after 3 seconds.
+
+If someone else changes the flight mode during the square, for example from a map program,
+the node stops and leaves the drone to them.
+
+Size and speed can be changed from the ROS 2 shell:
+
+```bash
+ros2 run simtofly_control square_node --ros-args -p side:=30.0 -p speed:=2.0
+```
+
+## 8. Watch on a map (optional)
+
+The simulator has no window of its own. A ground station program such as QGroundControl,
+running on the same computer, can show the drone on a map.
+
+1. Disconnect real drones from the program first, so you do not control the wrong one.
+2. Start the setup with `./run.sh up`. `./run.sh map` prints the address.
+3. In QGroundControl, open the application settings, then the communication links.
+4. Add a link: type TCP, address `172.30.57.20`, port `27561`. Save and connect.
+5. Run `./run.sh square` and watch.
+
+![QGroundControl map with the path of the 20 m square flight](images/5_square_on_map.jpg)
+
+Tested with QGroundControl 5.0.8. Menu names can differ in other versions.
+
+ROS 2 still flies the drone over DDS. The map program uses a separate MAVLink connection.
+No port is published, so other computers cannot connect.
+
+## 9. Stop
 
 ```bash
 ./run.sh down
@@ -164,22 +203,23 @@ This removes the three containers and their network. The images stay. To remove 
 images as well:
 
 ```bash
-docker rmi simtofly-dds-sitl:0.1.0 simtofly-dds-ros:0.1.0
+docker rmi simtofly-dds-sitl:0.1.0 simtofly-dds-ros:0.2.0
 ```
 
-## 8. Isolation and settings
+## 10. Isolation and settings
 
 | Setting | Value | Where |
 |---------|-------|-------|
 | Network | Private `172.30.57.0/24`, no internet, no published ports | `run.sh` |
 | Agent address | `172.30.57.10`, UDP port 2019 | `run.sh` and `docker/dds.parm` |
+| Simulator address for map programs | `172.30.57.20`, TCP port 27561 | `run.sh` |
 | ROS domain ID | 57 | `run.sh` and `docker/dds.parm` |
 | Limits while running | 1 CPU and 1 GB memory per container | `run.sh` |
 | Limits while building | 4 CPUs and 4 GB memory | `run.sh` |
 
 The agent address and domain ID must be the same in both files. Rebuild after changing them.
 
-## 9. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Reason and fix |
 |---------|----------------|
@@ -188,6 +228,6 @@ The agent address and domain ID must be the same in both files. Rebuild after ch
 | `Service /ap/prearm_check not found` | SITL and the agent are not connected. Look at `./run.sh status` and `./run.sh logs agent`, then use `down` and `up` |
 | `No data from ArduPilot` | Same as above |
 | `Pre-arm checks did not pass within 120 s` | Use `down` and `up`. A very busy computer can slow the simulation |
-| Network error mentioning an overlapping address | Another network uses `172.30.57.0/24`. Change `SUBNET` and `AGENT_IP` in `run.sh` and the address in `docker/dds.parm`, then rebuild |
+| Network error mentioning an overlapping address | Another network uses `172.30.57.0/24`. Change `SUBNET`, `AGENT_IP` and `SITL_IP` in `run.sh` and the address in `docker/dds.parm`, then rebuild |
 
 The last two rows did not happen in testing. They are listed as likely causes.

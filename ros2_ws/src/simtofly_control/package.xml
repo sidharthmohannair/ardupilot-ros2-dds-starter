@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
-<!-- v0.1.0 (2026-12-24): first version -->
+<!-- v0.1.0 (2026-12-24): first version. v0.2.0 (2026-12-24): square_node -->
 <package format="3">
   <name>simtofly_control</name>
-  <version>0.1.0</version>
-  <description>Telemetry and takeoff examples for ArduPilot over DDS</description>
+  <version>0.2.0</version>
+  <description>Telemetry, takeoff and velocity examples for ArduPilot over DDS</description>
   <maintainer email="sidharthmohannair@users.noreply.github.com">Sidharth Mohan Nair</maintainer>
   <license>MIT</license>
   <author>Sidharth Mohan Nair</author>

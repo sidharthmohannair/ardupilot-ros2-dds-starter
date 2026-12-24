@@ -2,9 +2,17 @@
 
 Author: Sidharth Mohan Nair
 
-## Unreleased
+## 0.2.0 - 2026-12-25
 
-- 2026-12-24: README banner, architecture diagram, flight height chart, video link and planned work.
+Added
+- `square_node` and `./run.sh square`: takeoff, 20 m square with velocity commands, landing.
+- `./run.sh map`: address for a map program such as QGroundControl (TCP port 27561).
+- Screenshot of the square flight in QGroundControl.
+- `./run.sh build-ros`: build only the ROS 2 image.
+- README banner, architecture diagram, flight height chart, video link and planned work.
+
+Changed
+- The simulator has a fixed address, `172.30.57.20`. ArduPilot and its image did not change.
 
 ## 0.1.0 - 2026-12-24
 
