@@ -4,6 +4,7 @@ For simulation only. This node arms the motors without asking.
 
 Author: Sidharth Mohan Nair
 v0.1.0 (2026-12-24): first version
+v0.2.0 (2026-12-24): flight task in its own method, so square_node can reuse the rest
 """
 
 import sys
@@ -27,9 +28,13 @@ class FlightError(Exception):
     """A flight step failed or took too long."""
 
 
+class TakenOver(FlightError):
+    """Someone else changed the flight mode, so this node must not interfere."""
+
+
 class TakeoffNode(Node):
-    def __init__(self):
-        super().__init__('simtofly_takeoff')
+    def __init__(self, name='simtofly_takeoff'):
+        super().__init__(name)
         self.altitude = float(self.declare_parameter('altitude', 10.0).value)
         self.hover_time = float(self.declare_parameter('hover_time', 5.0).value)
         self.status = None
@@ -82,10 +87,14 @@ class TakeoffNode(Node):
                 return
         raise FlightError(f'Could not switch to {name}')
 
-    def fly(self):
-        log = self.get_logger()
+    def check_settings(self):
+        """Refuse bad values before anything is sent to the vehicle."""
         if not 1.0 <= self.altitude <= 50.0:
             raise FlightError('altitude must be between 1 and 50 m')
+
+    def fly(self):
+        log = self.get_logger()
+        self.check_settings()
 
         log.info('Waiting for ArduPilot')
         for client in (self.prearm, self.mode, self.arm, self.takeoff):
@@ -125,14 +134,21 @@ class TakeoffNode(Node):
             log.info(f'Taking off to {self.altitude:.1f} m')
             self.wait_for(lambda: self.height >= 0.95 * self.altitude,
                           30.0 + 2.0 * self.altitude, 'target height not reached')
-            log.info(f'Reached {self.height:.1f} m, hovering for {self.hover_time:.0f} s')
-            self.pause(self.hover_time)
-            log.info(f'Height after hover: {self.height:.1f} m')
+            self.task()
+        except TakenOver:
+            raise
         except (FlightError, KeyboardInterrupt):
             log.error('Flight stopped early')
             self.land()
             raise
         self.land()
+
+    def task(self):
+        """What to do after reaching the target height. Other nodes can replace this."""
+        log = self.get_logger()
+        log.info(f'Reached {self.height:.1f} m, hovering for {self.hover_time:.0f} s')
+        self.pause(self.hover_time)
+        log.info(f'Height after hover: {self.height:.1f} m')
 
     def land(self):
         """Land and wait until ArduPilot disarms."""
@@ -145,10 +161,10 @@ class TakeoffNode(Node):
         self.get_logger().info(f'Landed and disarmed, height {self.height:.1f} m')
 
 
-def main():
+def run(node_class):
     # Keep ROS running after Ctrl+C, so the node can still land the vehicle.
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    node = TakeoffNode()
+    node = node_class()
     code = 1
     try:
         node.fly()
@@ -163,6 +179,10 @@ def main():
         node.destroy_node()
         rclpy.shutdown()
     sys.exit(code)
+
+
+def main():
+    run(TakeoffNode)
 
 
 if __name__ == '__main__':
