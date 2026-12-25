@@ -1,0 +1,68 @@
+# Build everything from zero and fly the simulated drone
+# Author: Sidharth Mohan Nair
+# 2026-12-25: first version
+
+name: Build test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - run.sh
+      - docker/**
+      - ros2_ws/**
+      - .github/workflows/build-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-fly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show the computer
+        run: |
+          docker --version
+          nproc
+          free -h
+          df -h /
+
+      - name: Build
+        run: ./run.sh build
+
+      - name: Start
+        run: |
+          ./run.sh up
+          sleep 10
+          ./run.sh status
+
+      - name: Check the topics and services
+        run: |
+          ./run.sh topics | tee topics.txt
+          test "$(grep -c '^/ap' topics.txt)" -eq 24
+
+      - name: Take off to 10 m and land
+        run: timeout 300 ./run.sh takeoff
+
+      - name: Fly the square
+        run: timeout 300 ./run.sh square
+
+      - name: Show the logs after a failure
+        if: failure()
+        run: |
+          for name in sitl agent ros; do
+            echo "== $name"
+            ./run.sh logs "$name" 2>&1 | tail -n 50 || true
+          done
+
+      - name: Stop
+        if: always()
+        run: |
+          ./run.sh down
+          df -h /
