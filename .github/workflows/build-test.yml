@@ -6,7 +6,12 @@ name: Build test
 
 on:
   push:
-    branches: [build-test]
+    branches: [main]
+    paths:
+      - run.sh
+      - docker/**
+      - ros2_ws/**
+      - .github/workflows/build-test.yml
   workflow_dispatch:
 
 permissions:

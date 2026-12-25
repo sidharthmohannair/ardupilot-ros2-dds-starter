@@ -1,5 +1,7 @@
 # ArduPilot ROS 2 DDS Starter
 
+[![Build test](https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter/actions/workflows/build-test.yml/badge.svg?branch=main)](https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter/actions/workflows/build-test.yml)
+
 ![ArduPilot and ROS 2 over native DDS](docs/images/banner.png)
 
 Fly a simulated ArduPilot drone from ROS 2, without MAVROS. Everything runs in Docker.
@@ -35,7 +37,8 @@ cd ardupilot-ros2-dds-starter
 ./run.sh down
 ```
 
-The first build compiles ArduPilot and takes a while. For each step explained, see the
+The first build compiles ArduPilot. It took 6 minutes on a GitHub test computer and can take
+much longer on a slower computer or connection. For each step explained, see the
 [setup guide](docs/setup_guide.md).
 
 ## What is included
@@ -48,11 +51,14 @@ The first build compiles ArduPilot and takes a while. For each step explained, s
 | `takeoff_node` | GUIDED, pre-arm check, arm, take off to 10 m, hover, land |
 | `square_node` | Take off, fly a 20 m square with velocity commands, land |
 | Map view (optional) | Watch the drone in a program such as QGroundControl, see the [guide](docs/setup_guide.md#8-watch-on-a-map-optional) |
+| `.github/workflows/build-test.yml` | Builds everything from zero on GitHub and flies the takeoff and the square |
 | `docs/setup_guide.md` | Setup, first flight, settings and troubleshooting |
 
 ## Tested
 
 Tested on 2026-12-24 and 2026-12-25 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
+The full build from zero, the takeoff and the square were also tested on a GitHub Actions
+computer (Ubuntu 24.04, x86-64) on 2026-12-25.
 
 | Component | Version |
 |-----------|---------|
