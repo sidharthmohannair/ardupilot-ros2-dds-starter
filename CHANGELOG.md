@@ -6,6 +6,7 @@ Author: Sidharth Mohan Nair
 
 - 2026-12-25: GitHub Actions test that builds everything from zero and flies the takeoff and the square.
   It runs when the code on `main` changes, not for documentation changes. README badge added.
+- 2026-12-27: Docker added to the README heading.
 
 ## 0.2.0 - 2026-12-25
 

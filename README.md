@@ -1,4 +1,4 @@
-# ArduPilot ROS 2 DDS Starter
+# ArduPilot ROS 2 DDS Starter with Docker
 
 [![Build test](https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter/actions/workflows/build-test.yml/badge.svg?branch=main)](https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter/actions/workflows/build-test.yml)
 
