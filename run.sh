@@ -3,16 +3,34 @@
 # Author: Sidharth Mohan Nair
 # v0.1.0 (2026-12-24): first version
 # v0.2.0 (2026-12-24): square and map commands, fixed SITL address
+# v0.3.0 (2026-12-27): choice of ROS 2 Humble or Jazzy
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # The SITL image did not change in 0.2.0, so it keeps its version.
 SITL_VERSION=0.1.0
-ROS_VERSION=0.2.0
+ROS_VERSION=0.3.0
 PREFIX=simtofly-dds
 SITL_IMAGE="$PREFIX-sitl:$SITL_VERSION"
-ROS_IMAGE="$PREFIX-ros:$ROS_VERSION"
-AGENT_IMAGE=microros/micro-ros-agent@sha256:bca3642f7bf107c797b015a5857480340b8143465808b7d2efe2154d046dc335
+
+# ROS 2 version: humble (default) or jazzy. Not named ROS_DISTRO, because a ROS install on
+# your computer sets that name.
+SIMTOFLY_ROS=${SIMTOFLY_ROS:-humble}
+case "$SIMTOFLY_ROS" in
+    humble)
+        BASE_IMAGE=ros:humble-ros-base-jammy@sha256:563e8d55945af6120d06e3744ab10e957fa82226851354e132cae234ef619f32
+        AGENT_IMAGE=microros/micro-ros-agent@sha256:bca3642f7bf107c797b015a5857480340b8143465808b7d2efe2154d046dc335
+        ;;
+    jazzy)
+        BASE_IMAGE=ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+        AGENT_IMAGE=microros/micro-ros-agent@sha256:8958fa178654a7f1e5052ec3797b94f7fdec1edd11d2949bb785c226dff214c4
+        ;;
+    *)
+        echo "SIMTOFLY_ROS must be humble or jazzy, not '$SIMTOFLY_ROS'" >&2
+        exit 1
+        ;;
+esac
+ROS_IMAGE="$PREFIX-ros:$ROS_VERSION-$SIMTOFLY_ROS"
 
 # If you change AGENT_IP or DOMAIN_ID, change docker/dds.parm too and rebuild.
 NETWORK="$PREFIX-net"
@@ -42,6 +60,9 @@ Usage: ./run.sh COMMAND
   shell        Open a ROS 2 shell
   logs NAME    Show the log of: sitl, agent or ros
   down         Remove the containers and the network
+
+ROS 2 Humble is the default. For Jazzy, put SIMTOFLY_ROS=jazzy before build, build-ros and up:
+  SIMTOFLY_ROS=jazzy ./run.sh up
 USAGE
 }
 
@@ -49,7 +70,8 @@ USAGE
 export DOCKER_BUILDKIT=0
 
 build_ros() {
-    docker build "${BUILD_LIMITS[@]}" -f docker/ros.Dockerfile -t "$ROS_IMAGE" .
+    docker build "${BUILD_LIMITS[@]}" --build-arg BASE_IMAGE="$BASE_IMAGE" \
+        -f docker/ros.Dockerfile -t "$ROS_IMAGE" .
 }
 
 build() {
@@ -77,6 +99,7 @@ up() {
     start sitl --ip "$SITL_IP" "$SITL_IMAGE" arducopter --model quad --speedup 1 \
         --serial0 "tcp:$MAP_PORT" --defaults /etc/sitl/copter.parm,/etc/sitl/dds.parm
     start ros "$ROS_IMAGE"
+    echo "ROS 2 version: $SIMTOFLY_ROS"
 }
 
 down() {

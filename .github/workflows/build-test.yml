@@ -1,12 +1,13 @@
 # Build everything from zero and fly the simulated drone
 # Author: Sidharth Mohan Nair
 # 2026-12-25: first version
+# 2026-12-27: ROS 2 Humble and Jazzy
 
 name: Build test
 
 on:
   push:
-    branches: [main]
+    branches: [main, jazzy-support]
     paths:
       - run.sh
       - docker/**
@@ -19,7 +20,14 @@ permissions:
 
 jobs:
   build-and-fly:
+    name: ROS 2 ${{ matrix.ros }}
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ros: [humble, jazzy]
+    env:
+      SIMTOFLY_ROS: ${{ matrix.ros }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +49,8 @@ jobs:
           ./run.sh up
           sleep 10
           ./run.sh status
+          docker exec simtofly-dds-ros bash -c 'echo "$ROS_DISTRO"' | tee distro.txt
+          grep -qx "$SIMTOFLY_ROS" distro.txt
 
       - name: Check the topics and services
         run: |
