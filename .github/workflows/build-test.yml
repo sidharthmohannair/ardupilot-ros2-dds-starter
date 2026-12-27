@@ -7,7 +7,7 @@ name: Build test
 
 on:
   push:
-    branches: [main, jazzy-support]
+    branches: [main]
     paths:
       - run.sh
       - docker/**

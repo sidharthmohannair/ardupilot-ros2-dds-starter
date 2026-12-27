@@ -2,8 +2,17 @@
 
 Author: Sidharth Mohan Nair
 
-## Unreleased
+## 0.3.0 - 2026-12-27
 
+Added
+- ROS 2 Jazzy as an option: `SIMTOFLY_ROS=jazzy`. Humble stays the default.
+- The GitHub test builds and flies both versions.
+
+Changed
+- The ROS 2 image name now ends with the ROS 2 version. After updating from 0.2.0, run
+  `./run.sh build-ros` once.
+
+Also since 0.2.0
 - 2026-12-25: GitHub Actions test that builds everything from zero and flies the takeoff and the square.
   It runs when the code on `main` changes, not for documentation changes. README badge added.
 - 2026-12-27: Docker added to the README heading.
