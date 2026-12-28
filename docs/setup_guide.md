@@ -4,6 +4,7 @@ From an empty computer to a first simulated flight. There is also a [short video
 
 Author: Sidharth Mohan Nair. Version 0.1.0 (2026-12-24): first version.
 Version 0.2.0 (2026-12-25): square flight, map view, ROS-only build.
+Version 0.3.0 (2026-12-27): ROS 2 Jazzy.
 
 ## 1. What you need
 
@@ -32,11 +33,34 @@ sudo usermod -aG docker $USER
 ```bash
 git clone https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter.git
 cd ardupilot-ros2-dds-starter
+```
+
+Choose the ROS 2 version. For **Jazzy**, run this first. For **Humble**, skip it:
+
+```bash
+export SIMTOFLY_ROS=jazzy
+```
+
+Then build:
+
+```bash
 ./run.sh build
 ```
 
+The `export` line applies to the current terminal only. It matters for `build`, `build-ros`
+and `up`. All other commands are the same for both versions.
+
+To change the version later, stop the setup, set the version, then build and start again:
+
+| Change to | Commands |
+|-----------|----------|
+| Jazzy | `./run.sh down`, `export SIMTOFLY_ROS=jazzy`, `./run.sh build`, `./run.sh up` |
+| Humble | `./run.sh down`, `unset SIMTOFLY_ROS`, `./run.sh build`, `./run.sh up` |
+
 This compiles ArduPilot Copter 4.7.3 with DDS, builds the ROS 2 package and downloads the
 micro-ROS agent. It is slow the first time. If nothing changed, a second build takes seconds.
+
+Sizes with Humble:
 
 | Image | Size on disk |
 |-------|--------------|
@@ -203,8 +227,10 @@ This removes the three containers and their network. The images stay. To remove 
 images as well:
 
 ```bash
-docker rmi simtofly-dds-sitl:0.1.0 simtofly-dds-ros:0.2.0
+docker rmi simtofly-dds-sitl:0.1.0 simtofly-dds-ros:0.3.0-humble
 ```
+
+With Jazzy, the second name ends with `-jazzy`.
 
 ## 10. Isolation and settings
 

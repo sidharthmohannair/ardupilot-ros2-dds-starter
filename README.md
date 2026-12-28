@@ -4,9 +4,11 @@
 
 ![ArduPilot and ROS 2 over native DDS](docs/images/banner.png)
 
+**Works with ROS 2 Humble and ROS 2 Jazzy.**
+
 Fly a simulated ArduPilot drone from ROS 2, without MAVROS. Everything runs in Docker.
 
-Version 0.2.0 (2026-12-25). Part of the SimToFly series.
+Version 0.3.0 (2026-12-27). Part of the SimToFly series.
 
 ![ArduPilot SITL, micro-ROS agent and ROS 2 nodes](docs/images/architecture.png)
 
@@ -15,8 +17,8 @@ drone appears as normal ROS 2 topics and services under `/ap`.
 
 ## Video
 
-Watch the setup and the takeoff on YouTube (2 min 18 s). It was recorded with version 0.1.0.
-The commands are the same in this version:
+Watch the setup and the takeoff on YouTube (2 min 18 s). It was recorded with version 0.1.0
+and ROS 2 Humble. The commands are the same in this version:
 
 [![Watch the video: drone takeoff with DDS in Docker](docs/images/video_thumbnail.png)](https://youtu.be/EuRZ5zRtqCY)
 
@@ -26,7 +28,30 @@ Telemetry (top) and the takeoff node (bottom), with the simulated drone hovering
 
 ## Quick start
 
-You need Linux and Docker. ROS 2 and ArduPilot are not installed on your computer.
+You need Linux and Docker. ROS 2 and ArduPilot are not installed on your computer, so you
+can use either version without changing your Ubuntu. Choose one:
+
+| | ROS 2 Humble | ROS 2 Jazzy |
+|---|---|---|
+| Supported until | May 2027 | May 2029 |
+| Choose it if | You follow the video, or your project uses Humble | You start a new project |
+
+### ROS 2 Jazzy
+
+```bash
+git clone https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter.git
+cd ardupilot-ros2-dds-starter
+export SIMTOFLY_ROS=jazzy
+./run.sh build
+./run.sh up
+./run.sh takeoff
+./run.sh down
+```
+
+The `export` line applies to the current terminal only. In a new terminal, run it again
+before `build`, `build-ros` or `up`.
+
+### ROS 2 Humble (default)
 
 ```bash
 git clone https://github.com/sidharthmohannair/ardupilot-ros2-dds-starter.git
@@ -37,7 +62,7 @@ cd ardupilot-ros2-dds-starter
 ./run.sh down
 ```
 
-The first build compiles ArduPilot. It took 6 minutes on a GitHub test computer and can take
+The first build compiles ArduPilot. It took 5 to 6 minutes on a GitHub test computer and can take
 much longer on a slower computer or connection. For each step explained, see the
 [setup guide](docs/setup_guide.md).
 
@@ -51,21 +76,29 @@ much longer on a slower computer or connection. For each step explained, see the
 | `takeoff_node` | GUIDED, pre-arm check, arm, take off to 10 m, hover, land |
 | `square_node` | Take off, fly a 20 m square with velocity commands, land |
 | Map view (optional) | Watch the drone in a program such as QGroundControl, see the [guide](docs/setup_guide.md#8-watch-on-a-map-optional) |
-| `.github/workflows/build-test.yml` | Builds everything from zero on GitHub and flies the takeoff and the square |
+| `.github/workflows/build-test.yml` | Builds everything from zero on GitHub and flies the takeoff and the square, with Humble and with Jazzy |
 | `docs/setup_guide.md` | Setup, first flight, settings and troubleshooting |
 
 ## Tested
 
-Tested on 2026-12-24 and 2026-12-25 on one laptop: Ubuntu 22.04, x86-64, Docker 29.1.3.
-The full build from zero, the takeoff and the square were also tested on a GitHub Actions
-computer (Ubuntu 24.04, x86-64) on 2026-12-25.
+| | ROS 2 Humble | ROS 2 Jazzy |
+|---|---|---|
+| Full build from zero | Passed | Passed |
+| 18 topics and 6 services | Passed | Passed |
+| Takeoff to 10 m and landing | Passed | Passed |
+| 20 m square | Passed | Passed |
+
+These tests ran on GitHub Actions computers (Ubuntu 24.04, x86-64) on 2026-12-26.
 
 | Component | Version |
 |-----------|---------|
 | ArduPilot | Copter 4.7.3 |
 | Micro-XRCE-DDS-Gen | 4.7.1 |
-| ROS 2 | Humble |
-| micro-ROS agent | Humble image, fixed by digest in `run.sh` |
+| ROS 2 | Humble or Jazzy |
+| micro-ROS agent | Humble or Jazzy image, fixed by digest in `run.sh` |
+
+More tests with ROS 2 Humble, on one laptop (Ubuntu 22.04, x86-64, Docker 29.1.3) on
+2026-12-24 and 2026-12-25:
 
 | Test | Result |
 |------|--------|
@@ -92,7 +125,8 @@ Height during one recorded takeoff test:
   the motors without asking.
 - ARM computers such as Raspberry Pi, and Docker Desktop on Windows or macOS.
 - Other ArduPilot versions. Names differ between them: Copter 4.5.7 has no DDS takeoff service.
-- Other ROS 2 versions. ROS 2 Humble is supported until May 2027.
+- ROS 2 versions other than Humble and Jazzy.
+- With Jazzy: the telemetry node, the map view and the Ctrl+C test.
 - Gazebo, a native install, and a comparison with MAVROS.
 
 ArduPilot names its takeoff service `/ap/experimental/takeoff`, so it may change in a later release.
@@ -102,7 +136,6 @@ ArduPilot names its takeoff service `/ap/experimental/takeoff`, so it may change
 These are not in the repository yet.
 
 - Gazebo simulation with a 3D view
-- ROS 2 Jazzy
 
 ## References
 
