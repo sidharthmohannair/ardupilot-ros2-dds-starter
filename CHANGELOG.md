@@ -16,6 +16,7 @@ Also since 0.2.0
 - 2026-12-25: GitHub Actions test that builds everything from zero and flies the takeoff and the square.
   It runs when the code on `main` changes, not for documentation changes. README badge added.
 - 2026-12-27: Docker added to the README heading.
+- 2026-12-29: ROS 2 Jazzy video added. Telemetry, map view and Ctrl+C tested with Jazzy on 2026-12-28.
 
 ## 0.2.0 - 2026-12-25
 

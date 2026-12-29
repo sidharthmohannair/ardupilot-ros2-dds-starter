@@ -1,10 +1,11 @@
 # Setup guide
 
-From an empty computer to a first simulated flight. There is also a [short video](https://youtu.be/EuRZ5zRtqCY).
+From an empty computer to a first simulated flight. There are also two short videos:
+[ROS 2 Jazzy](https://youtu.be/l3JTQhmJG9Y) and [ROS 2 Humble](https://youtu.be/EuRZ5zRtqCY).
 
 Author: Sidharth Mohan Nair. Version 0.1.0 (2026-12-24): first version.
 Version 0.2.0 (2026-12-25): square flight, map view, ROS-only build.
-Version 0.3.0 (2026-12-27): ROS 2 Jazzy.
+Version 0.3.0 (2026-12-27): ROS 2 Jazzy. 2026-12-29: Jazzy video linked.
 
 ## 1. What you need
 

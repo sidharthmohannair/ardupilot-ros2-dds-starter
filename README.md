@@ -15,12 +15,12 @@ Version 0.3.0 (2026-12-27). Part of the SimToFly series.
 ArduPilot has a DDS client built in. The micro-ROS agent connects it to ROS 2, so the
 drone appears as normal ROS 2 topics and services under `/ap`.
 
-## Video
+## Videos
 
-Watch the setup and the takeoff on YouTube (2 min 18 s). It was recorded with version 0.1.0
-and ROS 2 Humble. The commands are the same in this version:
-
-[![Watch the video: drone takeoff with DDS in Docker](docs/images/video_thumbnail.png)](https://youtu.be/EuRZ5zRtqCY)
+| ROS 2 Jazzy: 3 mistakes to avoid (3 min 20 s) | ROS 2 Humble: first takeoff (2 min 18 s) |
+|---|---|
+| [![Watch the video: ArduPilot and ROS 2 Jazzy, 3 mistakes to avoid](docs/images/video_thumbnail_jazzy.jpg)](https://youtu.be/l3JTQhmJG9Y) | [![Watch the video: drone takeoff with DDS in Docker](docs/images/video_thumbnail.png)](https://youtu.be/EuRZ5zRtqCY) |
+| Setup, flying with plain `ros2` commands, QoS, pre-arm check, `frame_id`, and a square flight on the map | Setup, telemetry and takeoff. Recorded with version 0.1.0, the commands are the same |
 
 ![Telemetry and takeoff node with the drone hovering at 10 m](docs/images/3_flight_hover_10m.png)
 
@@ -34,7 +34,7 @@ can use either version without changing your Ubuntu. Choose one:
 | | ROS 2 Humble | ROS 2 Jazzy |
 |---|---|---|
 | Supported until | May 2027 | May 2029 |
-| Choose it if | You follow the video, or your project uses Humble | You start a new project |
+| Choose it if | Your project uses Humble | You start a new project |
 
 ### ROS 2 Jazzy
 
@@ -111,6 +111,15 @@ More tests with ROS 2 Humble, on one laptop (Ubuntu 22.04, x86-64, Docker 29.1.3
 | Flight mode changed by someone else during the square | The node stops and does not interfere |
 | Agent not running | The node stops with a clear error after 20 s |
 
+More tests with ROS 2 Jazzy, on the same laptop on 2026-12-28:
+
+| Test | Result |
+|------|--------|
+| Telemetry node | Passed |
+| Takeoff, velocity command and landing with plain `ros2` commands | Passed |
+| Map view in QGroundControl 5.0.8, same computer | Showed the whole 20 m square |
+| Ctrl+C during the square | The drone landed and disarmed |
+
 The square flight in QGroundControl:
 
 ![QGroundControl map with the path of the 20 m square flight](docs/images/5_square_on_map.jpg)
@@ -126,7 +135,6 @@ Height during one recorded takeoff test:
 - ARM computers such as Raspberry Pi, and Docker Desktop on Windows or macOS.
 - Other ArduPilot versions. Names differ between them: Copter 4.5.7 has no DDS takeoff service.
 - ROS 2 versions other than Humble and Jazzy.
-- With Jazzy: the telemetry node, the map view and the Ctrl+C test.
 - Gazebo, a native install, and a comparison with MAVROS.
 
 ArduPilot names its takeoff service `/ap/experimental/takeoff`, so it may change in a later release.
@@ -142,7 +150,7 @@ These are not in the repository yet.
 - [ArduPilot: ROS 2](https://ardupilot.org/dev/docs/ros2.html)
 - [ArduPilot 4.7.3: AP_DDS](https://github.com/ArduPilot/ardupilot/tree/Copter-4.7.3/libraries/AP_DDS)
 - [micro-ROS agent](https://github.com/micro-ROS/micro-ROS-Agent/tree/humble)
-- [ROS 2 Humble](https://docs.ros.org/en/humble/)
+- [ROS 2 Humble](https://docs.ros.org/en/humble/) and [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/)
 
 ## License
 
