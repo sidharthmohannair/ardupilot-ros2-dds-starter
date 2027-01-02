@@ -2,6 +2,7 @@
 # Author: Sidharth Mohan Nair
 # 2026-12-25: first version
 # 2026-12-27: ROS 2 Humble and Jazzy
+# 2027-01-02: flights in Gazebo without a window
 
 name: Build test
 
@@ -63,10 +64,27 @@ jobs:
       - name: Fly the square
         run: timeout 300 ./run.sh square
 
+      - name: Build Gazebo
+        run: |
+          ./run.sh down
+          ./run.sh build-gazebo
+
+      - name: Start with Gazebo, without a window
+        run: |
+          ./run.sh up-gazebo-headless
+          sleep 10
+          ./run.sh status
+
+      - name: Take off and land in Gazebo
+        run: timeout 300 ./run.sh takeoff
+
+      - name: Fly the square in Gazebo
+        run: timeout 300 ./run.sh square
+
       - name: Show the logs after a failure
         if: failure()
         run: |
-          for name in sitl agent ros; do
+          for name in sitl agent ros gazebo; do
             echo "== $name"
             ./run.sh logs "$name" 2>&1 | tail -n 50 || true
           done

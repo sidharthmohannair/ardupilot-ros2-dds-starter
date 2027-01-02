@@ -6,6 +6,7 @@ From an empty computer to a first simulated flight. There are also two short vid
 Author: Sidharth Mohan Nair. Version 0.1.0 (2026-12-24): first version.
 Version 0.2.0 (2026-12-25): square flight, map view, ROS-only build.
 Version 0.3.0 (2026-12-27): ROS 2 Jazzy. 2026-12-29: Jazzy video linked.
+Version 0.4.0 (2027-01-02): optional Gazebo.
 
 ## 1. What you need
 
@@ -202,7 +203,7 @@ ros2 run simtofly_control square_node --ros-args -p side:=30.0 -p speed:=2.0
 
 ## 8. Watch on a map (optional)
 
-The simulator has no window of its own. A ground station program such as QGroundControl,
+The normal start has no window of its own. A ground station program such as QGroundControl,
 running on the same computer, can show the drone on a map.
 
 1. Disconnect real drones from the program first, so you do not control the wrong one.
@@ -218,35 +219,72 @@ Tested with QGroundControl 5.0.8. Menu names can differ in other versions.
 ROS 2 still flies the drone over DDS. The map program uses a separate MAVLink connection.
 No port is published, so other computers cannot connect.
 
-## 9. Stop
+## 9. Fly in Gazebo (optional)
+
+Gazebo Harmonic shows the drone in 3D. ArduPilot, the agent and the ROS 2 programs stay the same.
+Only the physics comes from Gazebo. Build the image once, after `./run.sh build`:
+
+```bash
+./run.sh build-gazebo
+```
+
+It downloads about 0.7 GB. The image has 1.29 GB. Have about 6 GB of disk free for the build.
+
+Stop the normal start first, because both use the same names and network:
+
+```bash
+./run.sh down
+./run.sh up-gazebo
+./run.sh takeoff
+./run.sh square
+```
+
+| Start | Window | Access to your screen |
+|-------|--------|-----------------------|
+| `./run.sh up-gazebo` | Yes, the camera follows the drone | Only the container `simtofly-dds-gazebo-window` |
+| `./run.sh up-gazebo-headless` | No | None |
+
+![The simulated Iris drone flying over the runway in Gazebo](images/6_gazebo_flight.jpg)
+
+All other commands work as before, also `telemetry` and `map`. If you close the window, the
+simulation keeps running. To open it again, use `down` and `up-gazebo`.
+
+The window needs a local screen and the `xauth` program, which Ubuntu Desktop has. The
+[README](../README.md#access-to-your-screen) explains what the window container can access.
+
+For lidar, other vehicles or RViz, use the official
+[ardupilot_gz](https://github.com/ArduPilot/ardupilot_gz).
+
+## 10. Stop
 
 ```bash
 ./run.sh down
 ```
 
-This removes the three containers and their network. The images stay. To remove the two built
+This removes all containers of this setup and their network. The images stay. To remove the two built
 images as well:
 
 ```bash
 docker rmi simtofly-dds-sitl:0.1.0 simtofly-dds-ros:0.3.0-humble
 ```
 
-With Jazzy, the second name ends with `-jazzy`.
+With Jazzy, the second name ends with `-jazzy`. The Gazebo image is `simtofly-dds-gazebo:0.4.0`.
 
-## 10. Isolation and settings
+## 11. Isolation and settings
 
 | Setting | Value | Where |
 |---------|-------|-------|
 | Network | Private `172.30.57.0/24`, no internet, no published ports | `run.sh` |
 | Agent address | `172.30.57.10`, UDP port 2019 | `run.sh` and `docker/dds.parm` |
 | Simulator address for map programs | `172.30.57.20`, TCP port 27561 | `run.sh` |
+| Gazebo addresses | `172.30.57.30`, window `172.30.57.31` | `run.sh` |
 | ROS domain ID | 57 | `run.sh` and `docker/dds.parm` |
-| Limits while running | 1 CPU and 1 GB memory per container | `run.sh` |
+| Limits while running | 1 CPU and 1 GB memory per container, Gazebo and its window 4 CPUs and 2 GB each | `run.sh` |
 | Limits while building | 4 CPUs and 4 GB memory | `run.sh` |
 
 The agent address and domain ID must be the same in both files. Rebuild after changing them.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Problem | Reason and fix |
 |---------|----------------|
@@ -255,6 +293,9 @@ The agent address and domain ID must be the same in both files. Rebuild after ch
 | `Service /ap/prearm_check not found` | SITL and the agent are not connected. Look at `./run.sh status` and `./run.sh logs agent`, then use `down` and `up` |
 | `No data from ArduPilot` | Same as above |
 | `Pre-arm checks did not pass within 120 s` | Use `down` and `up`. A very busy computer can slow the simulation |
+| `No local screen found` | There is no X11 screen, for example over SSH. Use `up-gazebo-headless` |
+| `The window could not start` | The lines above it show the reason. The simulation still runs without the window |
+| The Gazebo window is slow | No working graphics driver was found. Use `up-gazebo-headless` |
 | Network error mentioning an overlapping address | Another network uses `172.30.57.0/24`. Change `SUBNET`, `AGENT_IP` and `SITL_IP` in `run.sh` and the address in `docker/dds.parm`, then rebuild |
 
-The last two rows did not happen in testing. They are listed as likely causes.
+The rows about the 120 s limit, a slow window and the network error did not happen in testing. They are listed as likely causes.

@@ -2,6 +2,18 @@
 
 Author: Sidharth Mohan Nair
 
+## 0.4.0 - 2027-01-02
+
+Added
+- Optional Gazebo Harmonic: `build-gazebo`, `up-gazebo` with a window and `up-gazebo-headless`
+  without one. The existing takeoff and square programs fly in it over DDS.
+- Only the window container can use the screen and the graphics card. Its copy of the screen key
+  is deleted when the window stops.
+- The GitHub test also flies both programs in Gazebo without a window.
+
+Not changed
+- `build`, `up` and the flight programs. No new build is needed if you do not use Gazebo.
+
 ## 0.3.0 - 2026-12-27
 
 Added

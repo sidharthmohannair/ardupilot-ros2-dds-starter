@@ -8,7 +8,7 @@
 
 Fly a simulated ArduPilot drone from ROS 2, without MAVROS. Everything runs in Docker.
 
-Version 0.3.0 (2026-12-27). Part of the SimToFly series.
+Version 0.4.0 (2027-01-02). Part of the SimToFly series.
 
 ![ArduPilot SITL, micro-ROS agent and ROS 2 nodes](docs/images/architecture.png)
 
@@ -66,12 +66,55 @@ The first build compiles ArduPilot. It took 5 to 6 minutes on a GitHub test comp
 much longer on a slower computer or connection. For each step explained, see the
 [setup guide](docs/setup_guide.md).
 
+## Optional: fly in Gazebo
+
+The same programs can fly the drone in Gazebo Harmonic, a 3D simulator. Nothing above changes
+if you do not use it. Run `./run.sh build` first, then:
+
+```bash
+./run.sh build-gazebo
+./run.sh up-gazebo
+./run.sh takeoff
+./run.sh square
+./run.sh down
+```
+
+`up-gazebo` opens a window and the camera follows the drone. Without a screen, or if you do not
+want to give access to it, use `./run.sh up-gazebo-headless` instead.
+
+![The simulated Iris drone flying over the runway in Gazebo](docs/images/6_gazebo_flight.jpg)
+
+### Access to your screen
+
+A window can only open if its container may use your screen. This is how it is kept small:
+
+| | `up` and `up-gazebo-headless` | `up-gazebo` |
+|---|---|---|
+| Screen and graphics card | No access | Only the container `simtofly-dds-gazebo-window` |
+| Simulation, ArduPilot, agent, ROS 2 | No access | No access |
+| `xhost +` | Never used | Never used |
+
+- The window container gets a copy of your screen key that only your user can read.
+- When you close the window or run `./run.sh down`, the container and the key copy are deleted.
+- While the window is open, a program inside that container could in theory see your other
+  windows and key presses. This is how X11 works for every program. Use the headless start if
+  you do not want this.
+
+### This or the official ardupilot_gz?
+
+[ardupilot_gz](https://github.com/ArduPilot/ardupilot_gz) is the official project for ArduPilot,
+ROS 2 and Gazebo. Use it for lidar, mazes, rovers, several vehicles or RViz. This repository is
+smaller: no ROS 2 or Gazebo install on your computer, fixed versions, and two ready programs for
+a first flight. The Gazebo image uses the official
+[ArduPilot plugin and Iris model](https://github.com/ArduPilot/ardupilot_gazebo).
+
 ## What is included
 
 | Part | Purpose |
 |------|---------|
 | `run.sh` | Build, start, use and remove the setup |
 | `docker/` | Dockerfiles and the ArduPilot DDS parameters |
+| `docker/gazebo.Dockerfile`, `docker/gazebo/` | Optional Gazebo image with the official ArduPilot plugin |
 | `telemetry_node` | Prints mode, armed state, height, speed, battery and GPS once per second |
 | `takeoff_node` | GUIDED, pre-arm check, arm, take off to 10 m, hover, land |
 | `square_node` | Take off, fly a 20 m square with velocity commands, land |
@@ -120,6 +163,17 @@ More tests with ROS 2 Jazzy, on the same laptop on 2026-12-28:
 | Map view in QGroundControl 5.0.8, same computer | Showed the whole 20 m square |
 | Ctrl+C during the square | The drone landed and disarmed |
 
+Gazebo (optional), on the same laptop with AMD graphics on 2027-01-02:
+
+| Test | Result |
+|------|--------|
+| Takeoff and square with a window, ROS 2 Jazzy | Passed, at real-time speed |
+| Takeoff and square without a window, ROS 2 Jazzy | Passed. Gazebo also showed the drone at 10.2 m and at the square corners |
+| Takeoff without a window, ROS 2 Humble | Passed |
+| Ctrl+C during the square, ROS 2 Humble | The drone landed and disarmed |
+| Window closed during a flight | The flight continued, the container and the key copy were deleted |
+| No screen | Stops with a clear message before starting anything |
+
 The square flight in QGroundControl:
 
 ![QGroundControl map with the path of the 20 m square flight](docs/images/5_square_on_map.jpg)
@@ -135,27 +189,26 @@ Height during one recorded takeoff test:
 - ARM computers such as Raspberry Pi, and Docker Desktop on Windows or macOS.
 - Other ArduPilot versions. Names differ between them: Copter 4.5.7 has no DDS takeoff service.
 - ROS 2 versions other than Humble and Jazzy.
-- Gazebo, a native install, and a comparison with MAVROS.
+- Gazebo with an NVIDIA card: not tested. It needs extra Docker tools, so NVIDIA cards are skipped.
+- The Gazebo window on other graphics cards or without one, where it may be slow.
+- Sensors such as cameras or lidar in Gazebo.
+- A native install, and a comparison with MAVROS.
 
 ArduPilot names its takeoff service `/ap/experimental/takeoff`, so it may change in a later release.
-
-## Planned
-
-These are not in the repository yet.
-
-- Gazebo simulation with a 3D view
 
 ## References
 
 - [ArduPilot: ROS 2](https://ardupilot.org/dev/docs/ros2.html)
 - [ArduPilot 4.7.3: AP_DDS](https://github.com/ArduPilot/ardupilot/tree/Copter-4.7.3/libraries/AP_DDS)
+- [ArduPilot: ROS 2 with Gazebo](https://ardupilot.org/dev/docs/ros2-gazebo.html)
+- [Gazebo Harmonic](https://gazebosim.org/docs/harmonic)
 - [micro-ROS agent](https://github.com/micro-ROS/micro-ROS-Agent/tree/humble)
 - [ROS 2 Humble](https://docs.ros.org/en/humble/) and [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/)
 
 ## License
 
 The files in this repository use the [MIT License](LICENSE). ArduPilot is downloaded during
-the build and has its own license (GPL-3.0).
+the build and has its own license (GPL-3.0). So is the optional ArduPilot plugin for Gazebo (LGPL-3.0).
 
 ## Author
 
